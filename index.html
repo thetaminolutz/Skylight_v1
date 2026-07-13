@@ -1,0 +1,1633 @@
+<!doctype html>
+<html lang="en" style="background-color: #020205;">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skylight Weather</title>
+    <!-- Favicon and Icons -->
+    <link rel="icon" type="image/jpeg" href="./icon-192.jpg" />
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="./icon-192.jpg" />
+    <link rel="icon" type="image/jpeg" sizes="512x512" href="./icon-512.jpg" />
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#020205" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="apple-touch-icon" href="./icon-192.jpg" />
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["'Plus Jakarta Sans'", "'Outfit'", "ui-sans-serif", "system-ui", "sans-serif"],
+              display: ["'Outfit'", "'Plus Jakarta Sans'", "sans-serif"],
+              mono: ["'JetBrains Mono'", "ui-monospace", "monospace"],
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      html, body {
+        background-color: #020205;
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: rgba(15, 23, 42, 0.05);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.25);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.45);
+      }
+
+      /* Apple-style Liquid Glass Panels with 3D Specular Double-Borders */
+      .liquid-glass-panel {
+        background: rgba(255, 255, 255, 0.015);
+        backdrop-filter: blur(45px) saturate(210%);
+        -webkit-backdrop-filter: blur(45px) saturate(210%);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-top: 1px solid rgba(255, 255, 255, 0.24);
+        border-left: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: 
+          inset 0 1px 2px rgba(255, 255, 255, 0.15),
+          inset 0 -1px 2px rgba(0, 0, 0, 0.2),
+          0 35px 80px rgba(0, 0, 0, 0.5);
+        position: relative;
+      }
+      
+      /* Glass Dome Gloss Overlay (Original Apple Style) */
+      .liquid-glass-panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48%;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.14) 0%,
+          rgba(255, 255, 255, 0.04) 50%,
+          rgba(255, 255, 255, 0.0) 100%
+        );
+        border-radius: 32px 32px 100% 100% / 32px 32px 25px 25px;
+        pointer-events: none;
+        z-index: 10;
+        mix-blend-mode: overlay;
+      }
+
+      .liquid-glass-panel-light {
+        background: rgba(255, 255, 255, 0.38);
+        backdrop-filter: blur(40px) saturate(230%);
+        -webkit-backdrop-filter: blur(40px) saturate(230%);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-top: 1px solid rgba(255, 255, 255, 0.78);
+        border-left: 1px solid rgba(255, 255, 255, 0.65);
+        box-shadow: 
+          inset 0 1px 3px rgba(255, 255, 255, 0.65),
+          inset 0 -1px 2px rgba(0, 0, 0, 0.04),
+          0 20px 50px rgba(15, 23, 42, 0.07);
+      }
+      .liquid-glass-panel-light::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48%;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.55) 0%,
+          rgba(255, 255, 255, 0.18) 60%,
+          rgba(255, 255, 255, 0) 100%
+        );
+        border-radius: 32px 32px 100% 100% / 32px 32px 20px 20px;
+        pointer-events: none;
+        z-index: 10;
+        mix-blend-mode: overlay;
+      }
+
+      .liquid-glass-panel-cyber {
+        background: rgba(10, 2, 28, 0.32);
+        backdrop-filter: blur(40px) saturate(180%);
+        -webkit-backdrop-filter: blur(40px) saturate(180%);
+        border: 1px solid rgba(240, 46, 170, 0.15);
+        border-top: 1px solid rgba(240, 46, 170, 0.38);
+        border-left: 1px solid rgba(0, 245, 255, 0.28);
+        box-shadow: 
+          inset 0 1px 2px rgba(240, 46, 170, 0.22),
+          inset 0 -1px 2px rgba(0, 245, 255, 0.12),
+          0 25px 60px rgba(0, 0, 0, 0.55);
+      }
+      .liquid-glass-panel-cyber::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 48%;
+        background: linear-gradient(
+          to bottom,
+          rgba(240, 46, 170, 0.18) 0%,
+          rgba(0, 245, 255, 0.06) 55%,
+          rgba(0, 245, 255, 0) 100%
+        );
+        border-radius: 32px 32px 100% 100% / 32px 32px 22px 22px;
+        pointer-events: none;
+        z-index: 10;
+        mix-blend-mode: overlay;
+      }
+
+      /* Real-time organic liquid flow blobs background */
+      @keyframes liquid-drift-1 {
+        0% {
+          transform: translate(0, 0) scale(1) rotate(0deg);
+          border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+        }
+        33% {
+          transform: translate(60px, -80px) scale(1.15) rotate(120deg);
+          border-radius: 70% 30% 52% 48% / 60% 40% 60% 40%;
+        }
+        66% {
+          transform: translate(-40px, 50px) scale(0.9) rotate(240deg);
+          border-radius: 50% 50% 30% 70% / 40% 60% 40% 60%;
+        }
+        100% {
+          transform: translate(0, 0) scale(1) rotate(360deg);
+          border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+        }
+      }
+
+      @keyframes liquid-drift-2 {
+        0% {
+          transform: translate(0, 0) scale(1) rotate(360deg);
+          border-radius: 50% 50% 30% 70% / 40% 60% 40% 60%;
+        }
+        50% {
+          transform: translate(-70px, 40px) scale(0.85) rotate(180deg);
+          border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+        }
+        100% {
+          transform: translate(0, 0) scale(1) rotate(0deg);
+          border-radius: 70% 30% 52% 48% / 60% 40% 60% 40%;
+        }
+      }
+
+      @keyframes liquid-drift-3 {
+        0% {
+          transform: translate(0, 0) scale(0.95);
+          border-radius: 30% 70% 70% 30% / 50% 60% 40% 50%;
+        }
+        50% {
+          transform: translate(50px, 60px) scale(1.1);
+          border-radius: 60% 40% 30% 70% / 50% 30% 70% 50%;
+        }
+        100% {
+          transform: translate(0, 0) scale(0.95);
+          border-radius: 30% 70% 70% 30% / 50% 60% 40% 50%;
+        }
+      }
+
+      .liquid-blob-1 {
+        animation: liquid-drift-1 25s infinite ease-in-out;
+      }
+      .liquid-blob-2 {
+        animation: liquid-drift-2 32s infinite ease-in-out;
+      }
+      .liquid-blob-3 {
+        animation: liquid-drift-3 20s infinite ease-in-out;
+      }
+
+      /* Glossy Reflection overlays */
+      .glass-reflection {
+        position: relative;
+        overflow: hidden;
+      }
+      .glass-reflection::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.01) 15%,
+          rgba(255, 255, 255, 0.12) 35%,
+          rgba(255, 255, 255, 0.22) 40%,
+          rgba(255, 255, 255, 0.12) 45%,
+          rgba(255, 255, 255, 0.01) 65%,
+          transparent
+        );
+        transform: skewX(-25deg);
+        transition: 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+        z-index: 5;
+      }
+      .glass-reflection:hover::after {
+        left: 150%;
+      }
+
+      .glass-reflection-light::after {
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.05) 15%,
+          rgba(255, 255, 255, 0.25) 35%,
+          rgba(255, 255, 255, 0.45) 40%,
+          rgba(255, 255, 255, 0.25) 45%,
+          rgba(255, 255, 255, 0.05) 65%,
+          transparent
+        );
+      }
+
+      /* Card Entry Animation with Spring Elastic ease-out */
+      @keyframes fadeSlideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .animate-fade-slide-in {
+        animation: fadeSlideIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      /* Apple Active bounce */
+      .apple-active {
+        transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .apple-active:active {
+        transform: scale(0.96) !important;
+        transition: transform 0.1s cubic-bezier(0.25, 1, 0.5, 1) !important;
+      }
+
+      /* Glass indicator pulse */
+      @keyframes glass-glow {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.85; }
+      }
+      .glass-indicator-glow {
+        animation: glass-glow 2s infinite ease-in-out;
+      }
+
+      /* Ultra-Glassy Premium Upgrades */
+      .glass-card-upgrade {
+        background: rgba(255, 255, 255, 0.015) !important;
+        backdrop-filter: blur(40px) saturate(240%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(240%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.28) !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.18) !important;
+        box-shadow: 
+          inset 0 2px 3.5px rgba(255, 255, 255, 0.22),
+          inset 0 -1.5px 2px rgba(0, 0, 0, 0.35),
+          0 20px 45px rgba(0, 0, 0, 0.35) !important;
+      }
+      
+      .glass-card-upgrade-light {
+        background: rgba(255, 255, 255, 0.25) !important;
+        backdrop-filter: blur(40px) saturate(260%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(260%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.45) !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.85) !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.65) !important;
+        box-shadow: 
+          inset 0 2px 3.5px rgba(255, 255, 255, 0.85),
+          inset 0 -1.5px 2px rgba(0, 0, 0, 0.02),
+          0 15px 35px rgba(15, 23, 42, 0.05) !important;
+      }
+      
+      .glass-card-upgrade-cyber {
+        background: rgba(14, 0, 26, 0.22) !important;
+        backdrop-filter: blur(40px) saturate(220%) !important;
+        -webkit-backdrop-filter: blur(40px) saturate(220%) !important;
+        border: 1px solid rgba(240, 46, 170, 0.16) !important;
+        border-top: 1px solid rgba(240, 46, 170, 0.45) !important;
+        border-left: 1px solid rgba(0, 245, 255, 0.25) !important;
+        box-shadow: 
+          inset 0 2px 4px rgba(240, 46, 170, 0.25),
+          inset 0 -1.5px 2px rgba(0, 245, 255, 0.12),
+          0 20px 45px rgba(0, 0, 0, 0.45) !important;
+      }
+    </style>
+  </head>
+  <body class="transition-colors duration-500 min-h-screen">
+    <div id="root"></div>
+
+    <!-- React 19 and ReactDOM via CDN (ES Module format) -->
+    <script type="module">
+      import React, { useState, useEffect, useRef, useMemo } from 'https://esm.sh/react@19';
+      import ReactDOM from 'https://esm.sh/react-dom@19/client';
+      import {
+        Search,
+        Cloud,
+        Sun,
+        CloudRain,
+        CloudSnow,
+        CloudLightning,
+        CloudDrizzle,
+        Wind,
+        Droplets,
+        Compass,
+        Eye,
+        Sunset,
+        Sunrise,
+        MapPin,
+        Thermometer,
+        Heart,
+        Sparkles,
+        RefreshCw,
+        AlertCircle,
+        Calendar,
+        Clock,
+        Gauge,
+        TrendingDown,
+        TrendingUp,
+        CloudFog,
+        Palette
+      } from 'https://esm.sh/lucide-react';
+
+      const OPENWEATHER_API_KEY = "c48d65dec4d02b500b07c18ad9067453";
+
+      const QUICK_CITIES = [
+        { name: "London", country: "GB", lat: 51.5074, lon: -0.1278 },
+        { name: "New York", country: "US", lat: 40.7128, lon: -74.0060 },
+        { name: "Tokyo", country: "JP", lat: 35.6762, lon: 139.6503 },
+        { name: "Paris", country: "FR", lat: 48.8566, lon: 2.3522 },
+        { name: "Sydney", country: "AU", lat: -33.8688, lon: 151.2093 },
+      ];
+
+      const FALLBACK_CITIES = [
+        { name: "London", country: "GB", lat: 51.5074, lon: -0.1278 },
+        { name: "New York", country: "US", lat: 40.7128, lon: -74.0060 },
+        { name: "Tokyo", country: "JP", lat: 35.6762, lon: 139.6503 },
+        { name: "Paris", country: "FR", lat: 48.8566, lon: 2.3522 },
+        { name: "Sydney", country: "AU", lat: -33.8688, lon: 151.2093 },
+        { name: "Berlin", country: "DE", lat: 52.5200, lon: 13.4050 },
+        { name: "Munich", country: "DE", lat: 48.1351, lon: 11.5820 },
+        { name: "Hamburg", country: "DE", lat: 53.5511, lon: 9.9937 },
+        { name: "Frankfurt", country: "DE", lat: 50.1109, lon: 8.6821 },
+        { name: "Los Angeles", country: "US", lat: 34.0522, lon: -118.2437 },
+        { name: "San Francisco", country: "US", lat: 37.7749, lon: -122.4194 },
+        { name: "Chicago", country: "US", lat: 41.8781, lon: -87.6298 },
+        { name: "Toronto", country: "CA", lat: 43.6532, lon: -79.3832 },
+        { name: "Vancouver", country: "CA", lat: 49.2827, lon: -123.1207 },
+        { name: "Dubai", country: "AE", lat: 25.2048, lon: 55.2708 },
+        { name: "Singapore", country: "SG", lat: 1.3521, lon: 103.8198 },
+        { name: "Mumbai", country: "IN", lat: 19.0760, lon: 72.8777 },
+        { name: "Delhi", country: "IN", lat: 28.6139, lon: 77.2090 },
+        { name: "Cape Town", country: "ZA", lat: -33.9249, lon: 18.4241 },
+        { name: "Cairo", country: "EG", lat: 30.0444, lon: 31.2357 },
+        { name: "Rio de Janeiro", country: "BR", lat: -22.9068, lon: -43.1729 },
+        { name: "São Paulo", country: "BR", lat: -23.5505, lon: -46.6333 },
+        { name: "Mexico City", country: "MX", lat: 19.4326, lon: -99.1332 },
+        { name: "Rome", country: "IT", lat: 41.9028, lon: 12.4964 },
+        { name: "Madrid", country: "ES", lat: 40.4168, lon: -3.7038 },
+        { name: "Vienna", country: "AT", lat: 48.2082, lon: 16.3738 },
+        { name: "Zurich", country: "CH", lat: 47.3769, lon: 8.5417 },
+        { name: "Stockholm", country: "SE", lat: 59.3293, lon: 18.0686 },
+        { name: "Oslo", country: "NO", lat: 59.9139, lon: 10.7522 },
+        { name: "Amsterdam", country: "NL", lat: 52.3676, lon: 4.9041 },
+        { name: "Brussels", country: "BE", lat: 50.8503, lon: 4.3517 },
+        { name: "Seoul", country: "KR", lat: 37.5665, lon: 126.9780 },
+        { name: "Bangkok", country: "TH", lat: 13.7563, lon: 100.5018 },
+      ];
+
+      function getLocalSuggestions(q) {
+        const cleanQuery = q.toLowerCase().trim();
+        return FALLBACK_CITIES.filter(
+          c => c.name.toLowerCase().includes(cleanQuery) || c.country.toLowerCase().includes(cleanQuery)
+        ).slice(0, 5);
+      }
+
+      function generateMockWeatherData(selectedLoc) {
+        const name = selectedLoc.name || "Unknown City";
+        const country = selectedLoc.country || "US";
+        const lat = selectedLoc.lat || 0;
+        const lon = selectedLoc.lon || 0;
+        const timezone = Math.round(lon / 15) * 3600;
+        const seed = Math.abs(Math.round(lat * 100) + Math.round(lon * 100)) + name.length;
+        
+        let baseTemp = 28 - Math.abs(lat) * 0.52;
+        baseTemp = Math.max(-10, Math.min(38, baseTemp));
+        
+        let weatherId = 800;
+        let description = "clear sky";
+        
+        const weatherPool = [
+          { id: 800, desc: "clear sky" },
+          { id: 801, desc: "few clouds" },
+          { id: 803, desc: "broken clouds" },
+          { id: 500, desc: "moderate rain" },
+          { id: 301, desc: "light drizzle" },
+          { id: 211, desc: "thunderstorm with rain" }
+        ];
+        
+        if (baseTemp < 2) {
+          const coldPool = [
+            { id: 800, desc: "clear sky" },
+            { id: 801, desc: "few clouds" },
+            { id: 803, desc: "broken clouds" },
+            { id: 601, desc: "moderate snow" },
+            { id: 600, desc: "light snow" },
+            { id: 602, desc: "heavy snow" }
+          ];
+          const choice = coldPool[seed % coldPool.length];
+          weatherId = choice.id;
+          description = choice.desc;
+        } else {
+          const choice = weatherPool[seed % weatherPool.length];
+          weatherId = choice.id;
+          description = choice.desc;
+        }
+        
+        const humidity = 45 + (seed % 45);
+        const windSpeed = 1.5 + (seed % 12);
+        const windDeg = (seed * 45) % 360;
+        const pressure = 1005 + (seed % 18);
+        const visibility = weatherId === 800 ? 10000 : Math.max(1500, 10000 - (seed % 8) * 1000);
+        
+        const nowSec = Math.floor(Date.now() / 1000);
+        const dayStartSec = nowSec - (nowSec % 86400);
+        const sunrise = dayStartSec + 6 * 3600 - timezone;
+        const sunset = dayStartSec + 18 * 3600 - timezone;
+        
+        const currentWeather = {
+          name: name,
+          coord: { lat, lon },
+          sys: {
+            country: country,
+            sunrise: sunrise,
+            sunset: sunset
+          },
+          main: {
+            temp: baseTemp,
+            feels_like: baseTemp + (humidity > 70 ? 1.5 : -1),
+            temp_min: baseTemp - 3,
+            temp_max: baseTemp + 4,
+            humidity: humidity,
+            pressure: pressure
+          },
+          weather: [{
+            id: weatherId,
+            main: weatherId === 800 ? "Clear" : (weatherId >= 600 && weatherId < 700 ? "Snow" : (weatherId >= 500 && weatherId < 600 ? "Rain" : "Clouds")),
+            description: description,
+            icon: "01d"
+          }],
+          wind: {
+            speed: windSpeed,
+            deg: windDeg
+          },
+          visibility: visibility,
+          timezone: timezone,
+          isSimulated: true
+        };
+        
+        const forecastList = [];
+        const baseTime = nowSec - (nowSec % 3600);
+        
+        for (let i = 0; i < 120; i++) {
+          const itemTime = baseTime + i * 3600;
+          const dateObj = new Date((itemTime + timezone) * 1000);
+          const hour = dateObj.getUTCHours();
+          
+          const diurnalFactor = Math.sin((hour - 5) * Math.PI / 12);
+          const hourTemp = baseTemp + (diurnalFactor * 4.5) + (Math.sin(i / 15) * 1.5);
+          
+          let hourWeatherId = weatherId;
+          let hourDescription = description;
+          
+          const hourSeed = seed + i;
+          if (i > 12) {
+            const varPool = [800, 801, 803, 500, 301, 211];
+            const choice = varPool[hourSeed % varPool.length];
+            if (hourTemp < 2 && choice === 500) {
+              hourWeatherId = 601;
+              hourDescription = "moderate snow";
+            } else {
+              const matchingChoice = weatherPool.find(p => p.id === choice) || weatherPool[0];
+              hourWeatherId = matchingChoice.id;
+              hourDescription = matchingChoice.desc;
+            }
+          }
+          
+          forecastList.push({
+            dt: itemTime,
+            main: {
+              temp: hourTemp,
+              temp_min: hourTemp - 1.5,
+              temp_max: hourTemp + 1.5,
+              humidity: Math.min(100, Math.max(20, humidity + Math.round(Math.sin(i / 3) * 15))),
+              pressure: pressure + Math.round(Math.cos(i / 6) * 3)
+            },
+            weather: [{
+              id: hourWeatherId,
+              main: hourWeatherId === 800 ? "Clear" : (hourWeatherId >= 600 && hourWeatherId < 700 ? "Snow" : (hourWeatherId >= 500 && hourWeatherId < 600 ? "Rain" : "Clouds")),
+              description: hourDescription,
+              icon: "01d"
+            }],
+            wind: {
+              speed: Math.max(0.5, windSpeed + Math.sin(i / 3) * 2),
+              deg: (windDeg + i * 5) % 360
+            },
+            dt_txt: dateObj.toISOString().replace("T", " ").substring(0, 19)
+          });
+        }
+        
+        return {
+          currentWeather,
+          forecast: {
+            list: forecastList,
+            city: {
+              name: name,
+              country: country,
+              coord: { lat, lon },
+              timezone: timezone
+            }
+          }
+        };
+      }
+
+      // Helper Utility Functions (from utils.ts)
+      function formatTemp(celsius, unit) {
+        if (unit === "C") {
+          return `${Math.round(celsius)}°C`;
+        }
+        const fahrenheit = (celsius * 9) / 5 + 32;
+        return `${Math.round(fahrenheit)}°F`;
+      }
+
+      // Format wind speed in selected unit
+      function formatWind(mps, unit) {
+        if (unit === "C") {
+          const kmh = mps * 3.6;
+          return `${kmh.toFixed(1)} km/h`;
+        }
+        const mph = mps * 2.23694;
+        return `${mph.toFixed(1)} mph`;
+      }
+
+      // Calculate simple cardinal wind direction from degrees
+      function getWindDirection(deg) {
+        const directions = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+        const index = Math.round(((deg % 360) / 22.5)) % 16;
+        return directions[index];
+      }
+
+      // Format visibility metric
+      function formatVisibility(meters, unit) {
+        if (unit === "C") {
+          const km = meters / 1000;
+          return `${km.toFixed(1)} km`;
+        }
+        const miles = meters * 0.000621371;
+        return `${miles.toFixed(1)} mi`;
+      }
+
+      // Convert visibility meters to simple status scale
+      function getVisibilityRating(meters) {
+        if (meters >= 10000) return { text: "Excellent", color: "text-emerald-400" };
+        if (meters >= 5000) return { text: "Good", color: "text-sky-400" };
+        if (meters >= 2000) return { text: "Moderate", color: "text-amber-400" };
+        return { text: "Poor / Foggy", color: "text-rose-400" };
+      }
+
+      // Convert Unix timestamp to date-time formatted strings based on offset seconds
+      function formatTimeWithOffset(dt, timezoneOffsetSec, type) {
+        const utcMs = dt * 1000;
+        const date = new Date(utcMs + timezoneOffsetSec * 1000);
+        const pad = (n) => n.toString().padStart(2, "0");
+
+        const hours = date.getUTCHours();
+        const minutes = date.getUTCMinutes();
+        const isPm = hours >= 12;
+        const displayHours = hours % 12 === 0 ? 12 : hours % 12;
+        const ampm = isPm ? "PM" : "AM";
+
+        const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        const weekdaysShort = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+        switch (type) {
+          case "time":
+            return `${pad(displayHours)}:${pad(minutes)} ${ampm}`;
+          case "short-time":
+            return `${displayHours}:${pad(minutes)} ${ampm}`;
+          case "date":
+            return `${months[date.getUTCMonth()]} ${date.getUTCDate()}`;
+          case "weekday":
+            return weekdays[date.getUTCDay()];
+          case "weekday-short":
+            return weekdaysShort[date.getUTCDay()];
+          case "full":
+            return `${weekdays[date.getUTCDay()]} • ${pad(displayHours)}:${pad(minutes)} ${ampm}`;
+          default:
+            return "";
+        }
+      }
+
+      // Groups standard OpenWeather 3-hourly forecast items into daily items with daily min/max
+      function groupForecastByDay(list, timezoneOffset) {
+        const daysMap = {};
+        list.forEach((item) => {
+          const localDate = new Date((item.dt + timezoneOffset) * 1000);
+          const dayKey = `${localDate.getUTCFullYear()}-${(localDate.getUTCMonth() + 1).toString().padStart(2, "0")}-${localDate.getUTCDate().toString().padStart(2, "0")}`;
+          if (!daysMap[dayKey]) {
+            daysMap[dayKey] = [];
+          }
+          daysMap[dayKey].push(item);
+        });
+
+        return Object.keys(daysMap).map((key) => {
+          const items = daysMap[key];
+          let representativeItem = items[0];
+          let minTemp = Infinity;
+          let maxTemp = -Infinity;
+
+          items.forEach((it) => {
+            if (it.main.temp_min < minTemp) minTemp = it.main.temp_min;
+            if (it.main.temp_max > maxTemp) maxTemp = it.main.temp_max;
+            const itemHour = new Date((it.dt + timezoneOffset) * 1000).getUTCHours();
+            if (itemHour >= 11 && itemHour <= 14) {
+              representativeItem = it;
+            }
+          });
+
+          return {
+            dateKey: key,
+            dt: representativeItem.dt,
+            minTemp,
+            maxTemp,
+            avgTemp: items.reduce((acc, curr) => acc + curr.main.temp, 0) / items.length,
+            weather: representativeItem.weather[0],
+            humidity: representativeItem.main.humidity,
+            wind: representativeItem.wind,
+            items: items,
+          };
+        });
+      }
+
+      // Interpolates standard 3-hour forecasts down to 1-hour intervals for seamless fluid timelines
+      function getHourlyPredictions(list, timezoneOffset) {
+        if (!list || list.length === 0) return [];
+        
+        // Check if list is already in 1-hour steps
+        const timeDiff = list[1] ? (list[1].dt - list[0].dt) : 10800;
+        if (timeDiff <= 3600) {
+          return list.slice(0, 24);
+        }
+        
+        const hourly = [];
+        const numPoints = Math.min(list.length, 12); // Covers up to 36 hours
+        
+        for (let i = 0; i < numPoints - 1; i++) {
+          const current = list[i];
+          const next = list[i + 1];
+          const steps = 3; // 3 hours per step
+          
+          for (let step = 0; step < steps; step++) {
+            const ratio = step / steps;
+            const interpolatedDt = current.dt + step * 3600;
+            const interpolatedTemp = current.main.temp + ratio * (next.main.temp - current.main.temp);
+            const interpolatedHumidity = Math.round(current.main.humidity + ratio * (next.main.humidity - current.main.humidity));
+            const interpolatedWindSpeed = current.wind.speed + ratio * (next.wind.speed - current.wind.speed);
+            
+            const sourceItem = ratio < 0.5 ? current : next;
+            
+            hourly.push({
+              dt: interpolatedDt,
+              main: {
+                temp: interpolatedTemp,
+                temp_min: interpolatedTemp,
+                temp_max: interpolatedTemp,
+                humidity: interpolatedHumidity,
+              },
+              weather: sourceItem.weather,
+              wind: {
+                speed: interpolatedWindSpeed,
+                deg: sourceItem.wind.deg
+              }
+            });
+          }
+        }
+        
+        return hourly.slice(0, 24);
+      }
+
+      // Interactive 3D Liquid Glass Card Component
+      function GlassCard({ children, className = "", delay = "0s", onClick = null, theme = "cosmic", hoverEffect = true }) {
+        const cardRef = useRef(null);
+        const [tilt, setTilt] = useState({ x: 0, y: 0, active: false });
+        const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
+
+        const handleMouseMove = (e) => {
+          if (!hoverEffect || !cardRef.current) return;
+          const rect = cardRef.current.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const percentX = x / rect.width;
+          const percentY = y / rect.height;
+          
+          const maxTilt = 8; // subtle and elegant
+          const tiltX = (percentY - 0.5) * -maxTilt;
+          const tiltY = (percentX - 0.5) * maxTilt;
+          
+          setTilt({ x: tiltX, y: tiltY, active: true });
+          setGlare({ x: percentX * 100, y: percentY * 100, opacity: theme === "light" ? 0.32 : 0.18 });
+        };
+
+        const handleMouseLeave = () => {
+          setTilt({ x: 0, y: 0, active: false });
+          setGlare(prev => ({ ...prev, opacity: 0 }));
+        };
+
+        const style = {
+          transform: tilt.active 
+            ? `perspective(800px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale(1.025)` 
+            : 'perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)',
+          transition: tilt.active 
+            ? 'transform 0.08s ease-out, box-shadow 0.15s ease' 
+            : 'transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.65s cubic-bezier(0.16, 1, 0.3, 1)',
+          animationDelay: delay,
+        };
+
+        const glossReflex = React.createElement("div", {
+          className: "absolute inset-x-0 top-0 h-[48%] pointer-events-none mix-blend-overlay z-10",
+          style: {
+            background: theme === "light" 
+              ? 'linear-gradient(to bottom, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.22) 50%, rgba(255, 255, 255, 0) 100%)'
+              : 'linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0) 100%)',
+            borderRadius: '24px 24px 100% 100% / 24px 24px 15px 15px',
+          }
+        });
+
+        const diagonalGloss = React.createElement("div", {
+          className: "absolute inset-0 pointer-events-none opacity-25 mix-blend-overlay z-10",
+          style: {
+            background: 'linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 50%, rgba(255,255,255,0) 100%)',
+          }
+        });
+
+        const glareReflex = hoverEffect && React.createElement("div", {
+          className: "absolute inset-0 pointer-events-none transition-opacity duration-500 mix-blend-overlay z-10",
+          style: {
+            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(255, 255, 255, ${glare.opacity}) 0%, transparent 60%)`,
+            opacity: glare.opacity
+          }
+        });
+
+        const borderReflex = hoverEffect && React.createElement("div", {
+          className: "absolute inset-0 pointer-events-none rounded-[inherit] transition-all duration-500 z-10",
+          style: {
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: `linear-gradient(${135 + tilt.y * 4}deg, rgba(255, 255, 255, 0.22) 0%, transparent 45%, rgba(255, 255, 255, 0.07) 100%)`,
+            mixBlendMode: 'overlay',
+          }
+        });
+
+        return React.createElement(onClick ? "button" : "div", {
+          ref: cardRef,
+          onClick: onClick,
+          onMouseMove: handleMouseMove,
+          onMouseLeave: handleMouseLeave,
+          className: `relative flex flex-col justify-between overflow-hidden rounded-3xl apple-active ${className} animate-fade-slide-in`,
+          style: style
+        },
+          glossReflex,
+          diagonalGloss,
+          glareReflex,
+          borderReflex,
+          React.createElement("div", { className: "relative z-20 w-full h-full flex flex-col justify-between" }, children)
+        );
+      }
+
+      const THEMES = {
+        cosmic: {
+          bodyClass: "bg-[#020205] text-white",
+          containerClass: "liquid-glass-panel text-slate-100",
+          accentColor: "text-[#4fc3f7]",
+          accentBg: "bg-[#4fc3f7]/10",
+          accentBorder: "border-[#4fc3f7]/20",
+          textColor: "text-slate-100",
+          subtitleColor: "text-white/40",
+          cardClass: "glass-card-upgrade text-slate-200 glass-reflection backdrop-blur-xl",
+          forecastSelected: "glass-card-upgrade border-[#4fc3f7]/60 shadow-lg shadow-[#4fc3f7]/10 glass-reflection backdrop-blur-xl bg-white/[0.08]",
+          heroText: "text-white",
+          badgeClass: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+          inputClass: "bg-black/30 text-white placeholder-white/30 border border-white/10 focus:border-[#4fc3f7] focus:ring-[#4fc3f7]/50",
+          pillActive: "bg-[#4fc3f7]/20 text-[#4fc3f7] border-[#4fc3f7]/30",
+          pillInactive: "bg-white/5 hover:bg-white/10 text-white/80 border-white/5",
+          themeToggleBorder: "border-white/10 bg-black/20",
+          themeToggleButtonActive: "bg-indigo-600 text-white shadow-md shadow-indigo-600/30",
+          themeToggleButtonInactive: "text-white/60 hover:text-white hover:bg-white/5"
+        },
+        light: {
+          bodyClass: "bg-gradient-to-tr from-sky-100 via-blue-50 to-orange-50 text-slate-800",
+          containerClass: "liquid-glass-panel-light text-slate-800",
+          accentColor: "text-blue-600",
+          accentBg: "bg-blue-50",
+          accentBorder: "border-blue-100",
+          textColor: "text-slate-800",
+          subtitleColor: "text-slate-500",
+          cardClass: "glass-card-upgrade-light text-slate-700 shadow-md glass-reflection glass-reflection-light backdrop-blur-xl",
+          forecastSelected: "glass-card-upgrade-light border-blue-500/70 shadow-lg shadow-blue-500/10 glass-reflection glass-reflection-light backdrop-blur-xl bg-white/85",
+          heroText: "text-slate-800",
+          badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+          inputClass: "bg-slate-100/80 text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-blue-500 focus:ring-blue-500/30",
+          pillActive: "bg-blue-100 text-blue-700 border-blue-200",
+          pillInactive: "bg-slate-100 hover:bg-slate-200/80 text-slate-600 border-slate-200/50",
+          themeToggleBorder: "border-slate-200 bg-slate-100/60",
+          themeToggleButtonActive: "bg-white text-blue-600 shadow-sm border border-slate-200/60",
+          themeToggleButtonInactive: "text-slate-500 hover:text-slate-800 hover:bg-slate-200/40"
+        },
+        cyberpunk: {
+          bodyClass: "bg-[#0b001a] text-purple-100",
+          containerClass: "liquid-glass-panel-cyber text-purple-100",
+          accentColor: "text-fuchsia-400",
+          accentBg: "bg-fuchsia-500/10",
+          accentBorder: "border-fuchsia-500/20",
+          textColor: "text-purple-100",
+          subtitleColor: "text-fuchsia-400/40",
+          cardClass: "glass-card-upgrade-cyber text-purple-200 shadow-md glass-reflection backdrop-blur-xl",
+          forecastSelected: "glass-card-upgrade-cyber border-fuchsia-400 shadow-lg shadow-fuchsia-500/15 glass-reflection backdrop-blur-xl bg-fuchsia-950/45",
+          heroText: "text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-300 via-purple-100 to-cyan-300",
+          badgeClass: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
+          inputClass: "bg-[#070010] text-fuchsia-200 placeholder-fuchsia-400/30 border border-fuchsia-500/20 focus:border-fuchsia-400 focus:ring-fuchsia-400/40",
+          pillActive: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
+          pillInactive: "bg-purple-950/40 hover:bg-purple-900/40 text-purple-300 border-purple-500/10",
+          themeToggleBorder: "border-fuchsia-500/20 bg-[#0d0024]",
+          themeToggleButtonActive: "bg-fuchsia-600 text-white shadow-md shadow-fuchsia-600/30",
+          themeToggleButtonInactive: "text-purple-300/60 hover:text-purple-200 hover:bg-purple-500/10"
+        }
+      };
+
+      function App() {
+        const [query, setQuery] = useState("");
+        const [suggestions, setSuggestions] = useState([]);
+        const [selectedLoc, setSelectedLoc] = useState({
+          name: "London",
+          lat: 51.5074,
+          lon: -0.1278,
+          country: "GB",
+        });
+        const [currentWeather, setCurrentWeather] = useState(null);
+        const [forecast, setForecast] = useState(null);
+        const [loading, setLoading] = useState(true);
+        const [error, setError] = useState(null);
+        const [unit, setUnit] = useState("C");
+        const [showSuggestions, setShowSuggestions] = useState(false);
+        const [favorites, setFavorites] = useState([]);
+        const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+        const [localTime, setLocalTime] = useState("");
+        const [theme, setTheme] = useState("cosmic");
+
+        const searchContainerRef = useRef(null);
+
+        useEffect(() => {
+          try {
+            const savedFavs = localStorage.getItem("weather_favorites");
+            if (savedFavs) {
+              setFavorites(JSON.parse(savedFavs));
+            }
+            const savedTheme = localStorage.getItem("weather_theme");
+            if (savedTheme && (savedTheme === "cosmic" || savedTheme === "light" || savedTheme === "cyberpunk")) {
+              setTheme(savedTheme);
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }, []);
+
+        useEffect(() => {
+          // Dynamic background color sync to prevent white background outside viewport or on zoom out
+          const bgColors = {
+            cosmic: "#020205",
+            light: "#f8fafc",
+            cyberpunk: "#0b001a"
+          };
+          const targetColor = bgColors[theme] || "#020205";
+          document.documentElement.style.backgroundColor = targetColor;
+          document.body.style.backgroundColor = targetColor;
+        }, [theme]);
+
+        const saveFavorites = (updated) => {
+          setFavorites(updated);
+          try {
+            localStorage.setItem("weather_favorites", JSON.stringify(updated));
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        const handleThemeChange = (newTheme) => {
+          setTheme(newTheme);
+          try {
+            localStorage.setItem("weather_theme", newTheme);
+          } catch (e) {
+            console.error(e);
+          }
+        };
+
+        const isFavorite = useMemo(() => {
+          if (!Array.isArray(favorites) || !selectedLoc || typeof selectedLoc.lat !== "number" || typeof selectedLoc.lon !== "number") return false;
+          return favorites.some(
+            (f) =>
+              f &&
+              typeof f.lat === "number" &&
+              typeof f.lon === "number" &&
+              f.lat.toFixed(4) === selectedLoc.lat.toFixed(4) &&
+              f.lon.toFixed(4) === selectedLoc.lon.toFixed(4)
+          );
+        }, [favorites, selectedLoc]);
+
+        const toggleFavorite = () => {
+          if (!selectedLoc || typeof selectedLoc.lat !== "number" || typeof selectedLoc.lon !== "number") return;
+          if (isFavorite) {
+            const updated = (favorites || []).filter(
+              (f) =>
+                !(
+                  f &&
+                  typeof f.lat === "number" &&
+                  typeof f.lon === "number" &&
+                  f.lat.toFixed(4) === selectedLoc.lat.toFixed(4) &&
+                  f.lon.toFixed(4) === selectedLoc.lon.toFixed(4)
+                )
+            );
+            saveFavorites(updated);
+          } else {
+            const updated = [...(favorites || []), selectedLoc];
+            saveFavorites(updated);
+          }
+        };
+
+        useEffect(() => {
+          function handleClickOutside(event) {
+            if (
+              searchContainerRef.current &&
+              !searchContainerRef.current.contains(event.target)
+            ) {
+              setShowSuggestions(false);
+            }
+          }
+          document.addEventListener("mousedown", handleClickOutside);
+          return () => document.removeEventListener("mousedown", handleClickOutside);
+        }, []);
+
+        useEffect(() => {
+          async function fetchWeatherData() {
+            setLoading(true);
+            setError(null);
+            try {
+              const currentUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${selectedLoc.lat}&lon=${selectedLoc.lon}&appid=${OPENWEATHER_API_KEY}&units=metric`;
+              const currentRes = await fetch(currentUrl);
+              if (!currentRes.ok) throw new Error("Failed to load current weather statistics");
+              const currentData = await currentRes.json();
+
+              const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${selectedLoc.lat}&lon=${selectedLoc.lon}&appid=${OPENWEATHER_API_KEY}&units=metric`;
+              const forecastRes = await fetch(forecastUrl);
+              if (!forecastRes.ok) throw new Error("Failed to load forecast timeline");
+              const forecastData = await forecastRes.json();
+
+              setCurrentWeather(currentData);
+              setForecast(forecastData);
+              setSelectedDayIndex(0);
+            } catch (err) {
+              console.warn("OpenWeatherMap requests failed. Falling back to high-fidelity local simulation.", err);
+              const simulated = generateMockWeatherData(selectedLoc);
+              setCurrentWeather(simulated.currentWeather);
+              setForecast(simulated.forecast);
+              setSelectedDayIndex(0);
+            } finally {
+              setLoading(false);
+            }
+          }
+          fetchWeatherData();
+        }, [selectedLoc]);
+
+        useEffect(() => {
+          if (query.trim().length < 2) {
+            setSuggestions([]);
+            return;
+          }
+          const delayDebounceFn = setTimeout(async () => {
+            try {
+              const geoUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(query)}&limit=5&appid=${OPENWEATHER_API_KEY}`;
+              const res = await fetch(geoUrl);
+              if (res.ok) {
+                const data = await res.json();
+                setSuggestions(data && data.length > 0 ? data : getLocalSuggestions(query));
+                setShowSuggestions(true);
+              } else {
+                setSuggestions(getLocalSuggestions(query));
+                setShowSuggestions(true);
+              }
+            } catch (err) {
+              console.error("Geocoding request failed. Falling back to local offline suggestions index.", err);
+              setSuggestions(getLocalSuggestions(query));
+              setShowSuggestions(true);
+            }
+          }, 450);
+          return () => clearTimeout(delayDebounceFn);
+        }, [query]);
+
+        useEffect(() => {
+          if (!currentWeather) return;
+          const interval = setInterval(() => {
+            const timezoneShift = currentWeather.timezone;
+            const now = new Date();
+            const utcSeconds = now.getTime() / 1000;
+            setLocalTime(formatTimeWithOffset(utcSeconds, timezoneShift, "full"));
+          }, 1000);
+
+          const initOffset = currentWeather.timezone;
+          const nowSec = new Date().getTime() / 1000;
+          setLocalTime(formatTimeWithOffset(nowSec, initOffset, "full"));
+          return () => clearInterval(interval);
+        }, [currentWeather]);
+
+        const handleUseMyLocation = () => {
+          if (!navigator.geolocation) {
+            alert("Geolocation is not supported by your browser.");
+            return;
+          }
+          setLoading(true);
+          navigator.geolocation.getCurrentPosition(
+            async (position) => {
+              const { latitude, longitude } = position.coords;
+              try {
+                const reverseUrl = `https://api.openweathermap.org/geo/1.0/reverse?lat=${latitude}&lon=${longitude}&limit=1&appid=${OPENWEATHER_API_KEY}`;
+                const res = await fetch(reverseUrl);
+                if (res.ok) {
+                  const data = await res.json();
+                  if (data && data.length > 0) {
+                    setSelectedLoc({
+                      name: data[0].name,
+                      lat: latitude,
+                      lon: longitude,
+                      country: data[0].country,
+                      state: data[0].state,
+                    });
+                    setQuery("");
+                  } else {
+                    setSelectedLoc({
+                      name: `Coords: ${latitude.toFixed(2)}, ${longitude.toFixed(2)}`,
+                      lat: latitude,
+                      lon: longitude,
+                      country: "",
+                    });
+                  }
+                }
+              } catch (err) {
+                setSelectedLoc({
+                  name: "My Coordinates",
+                  lat: latitude,
+                  lon: longitude,
+                  country: "",
+                });
+              }
+            },
+            (error) => {
+              setLoading(false);
+              alert(`Geolocation error: ${error.message}`);
+            }
+          );
+        };
+
+        const getWeatherVisuals = (id) => {
+          if (id >= 200 && id < 300) {
+            return {
+              icon: React.createElement(CloudLightning, { className: "w-16 h-16 text-amber-300 animate-pulse" }),
+              bgGlow: theme === "light" ? "from-yellow-200/50 to-orange-100/60" : "from-amber-600/20 to-purple-900/30",
+              tagColor: "bg-amber-500/10 text-amber-500 border-amber-500/20 dark:text-amber-300",
+              label: "Thunderstorm",
+            };
+          }
+          if (id >= 300 && id < 400) {
+            return {
+              icon: React.createElement(CloudDrizzle, { className: "w-16 h-16 text-sky-400" }),
+              bgGlow: theme === "light" ? "from-sky-200/50 to-indigo-100/60" : "from-sky-600/20 to-indigo-900/30",
+              tagColor: "bg-sky-500/10 text-sky-600 border-sky-500/20 dark:text-sky-300",
+              label: "Drizzle",
+            };
+          }
+          if (id >= 500 && id < 600) {
+            return {
+              icon: React.createElement(CloudRain, { className: "w-16 h-16 text-blue-500 animate-bounce" }),
+              bgGlow: theme === "light" ? "from-blue-200/60 to-slate-100/60" : "from-blue-600/25 to-slate-900/40",
+              tagColor: "bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-300",
+              label: "Heavy Rain",
+            };
+          }
+          if (id >= 600 && id < 700) {
+            return {
+              icon: React.createElement(CloudSnow, { className: "w-16 h-16 text-cyan-300" }),
+              bgGlow: theme === "light" ? "from-cyan-100/70 to-slate-100/80" : "from-teal-600/20 to-zinc-950/40",
+              tagColor: "bg-teal-500/10 text-teal-600 border-teal-500/20 dark:text-teal-100",
+              label: "Snowfall",
+            };
+          }
+          if (id >= 700 && id < 800) {
+            return {
+              icon: React.createElement(CloudFog, { className: "w-16 h-16 text-slate-400" }),
+              bgGlow: theme === "light" ? "from-slate-200/70 to-zinc-100/60" : "from-slate-700/20 to-slate-950/40",
+              tagColor: "bg-slate-50/10 text-slate-600 border-slate-500/20 dark:text-slate-300",
+              label: "Misty / Foggy",
+            };
+          }
+          if (id === 800) {
+            return {
+              icon: React.createElement(Sun, { className: "w-16 h-16 text-yellow-500 animate-[spin_20s_linear_infinite]" }),
+              bgGlow: theme === "light" ? "from-orange-100 to-sky-200/80" : "from-orange-500/15 to-blue-900/20",
+              tagColor: "bg-orange-500/10 text-orange-600 border-orange-500/20 dark:text-orange-300",
+              label: "Clear Sky",
+            };
+          }
+          return {
+            icon: React.createElement(Cloud, { className: "w-16 h-16 text-slate-400" }),
+            bgGlow: theme === "light" ? "from-indigo-100 to-slate-100" : "from-indigo-600/10 to-slate-950/30",
+            tagColor: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20 dark:text-indigo-300",
+            label: "Partly Cloudy",
+          };
+        };
+
+        const currentVisuals = useMemo(() => {
+          if (!currentWeather) return null;
+          return getWeatherVisuals(currentWeather.weather[0].id);
+        }, [currentWeather, theme]);
+
+        const groupedDays = useMemo(() => {
+          if (!forecast || !currentWeather) return [];
+          return groupForecastByDay(forecast.list, currentWeather.timezone);
+        }, [forecast, currentWeather]);
+
+        const selectedDayForecast = useMemo(() => {
+          if (groupedDays.length === 0 || selectedDayIndex >= groupedDays.length) return null;
+          return groupedDays[selectedDayIndex];
+        }, [groupedDays, selectedDayIndex]);
+
+        const activeTheme = THEMES[theme] || THEMES.cosmic;
+
+        return React.createElement("div", { className: `relative min-h-screen flex flex-col justify-start items-center px-4 py-8 md:py-12 overflow-y-auto transition-colors duration-500 ${activeTheme.bodyClass}` },
+          // Background Blobs - Multi-Dimensional Organic Lava Lamp Flow
+          React.createElement("div", { className: "fixed inset-0 w-full h-full -z-10 overflow-hidden pointer-events-none" },
+            theme === "cosmic" && React.createElement(React.Fragment, null,
+              React.createElement("div", { className: "absolute top-[10%] left-[10%] w-[35rem] h-[35rem] bg-gradient-to-tr from-indigo-950/50 to-blue-800/30 blur-[120px] opacity-85 liquid-blob-1" }),
+              React.createElement("div", { className: "absolute bottom-[15%] right-[10%] w-[40rem] h-[40rem] bg-gradient-to-bl from-purple-900/50 to-pink-900/20 blur-[140px] opacity-75 liquid-blob-2" }),
+              React.createElement("div", { className: "absolute top-[40%] right-[30%] w-[25rem] h-[25rem] bg-gradient-to-br from-cyan-950/30 to-teal-800/20 blur-[110px] opacity-60 liquid-blob-3" })
+            ),
+            theme === "light" && React.createElement(React.Fragment, null,
+              React.createElement("div", { className: "absolute top-[5%] left-[5%] w-[35rem] h-[35rem] bg-blue-200/55 blur-[110px] opacity-85 liquid-blob-1" }),
+              React.createElement("div", { className: "absolute bottom-[10%] right-[5%] w-[35rem] h-[35rem] bg-orange-100/75 blur-[120px] opacity-80 liquid-blob-2" }),
+              React.createElement("div", { className: "absolute top-[35%] right-[25%] w-[25rem] h-[25rem] bg-pink-100/40 blur-[100px] opacity-60 liquid-blob-3" })
+            ),
+            theme === "cyberpunk" && React.createElement(React.Fragment, null,
+              React.createElement("div", { className: "absolute top-[12%] left-[8%] w-[30rem] h-[30rem] bg-fuchsia-900/45 blur-[130px] opacity-85 liquid-blob-1" }),
+              React.createElement("div", { className: "absolute bottom-[12%] right-[8%] w-[35rem] h-[35rem] bg-teal-900/40 blur-[140px] opacity-80 liquid-blob-2" }),
+              React.createElement("div", { className: "absolute top-[45%] left-[45%] w-[22rem] h-[22rem] bg-indigo-900/40 blur-[110px] opacity-65 liquid-blob-3" })
+            )
+          ),
+
+          // Main Glass Box Container with internal relative coordinate system
+          React.createElement("div", { className: `w-full max-w-6xl rounded-[32px] md:rounded-[40px] p-5 md:p-8 flex flex-col transition-all duration-500 relative ${activeTheme.containerClass}` },
+            React.createElement("div", { className: "relative z-20 flex flex-col gap-6 md:gap-8 w-full" },
+              
+              // Header
+              React.createElement("header", { className: "flex flex-col md:flex-row gap-4 justify-between items-center w-full" },
+                React.createElement("div", { className: "flex items-center gap-3" },
+                  React.createElement("div", { className: `p-2.5 rounded-2xl shadow-lg transition-all duration-300 ${
+                    theme === "light" ? "bg-blue-600 text-white shadow-blue-500/10" : theme === "cyberpunk" ? "bg-fuchsia-600 text-white shadow-fuchsia-500/20" : "bg-gradient-to-tr from-[#4fc3f7] to-indigo-500 text-slate-900 shadow-indigo-500/20"
+                  }` }, React.createElement(Sun, { className: "w-6 h-6 animate-[spin_40s_linear_infinite]" })),
+                  React.createElement("div", null,
+                    React.createElement("h1", { className: `font-display font-bold text-xl tracking-tight transition-colors duration-300 ${theme === "light" ? "text-slate-800" : "text-white"}` }, "Skylight"),
+                    React.createElement("p", { className: `text-xs font-mono tracking-wider ${activeTheme.subtitleColor}` }, "Client-Side Deployment")
+                  )
+                ),
+
+                // Theme Selector widget
+                React.createElement("div", { className: `flex items-center gap-1.5 p-1 rounded-full border transition-all duration-300 ${activeTheme.themeToggleBorder}` },
+                  React.createElement("div", { className: "flex items-center pl-2 pr-1 text-slate-400" }, React.createElement(Palette, { className: "w-3.5 h-3.5 shrink-0" })),
+                  React.createElement("button", { onClick: () => handleThemeChange("cosmic"), className: `px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all ${theme === "cosmic" ? activeTheme.themeToggleButtonActive : activeTheme.themeToggleButtonInactive}` }, "Midnight"),
+                  React.createElement("button", { onClick: () => handleThemeChange("light"), className: `px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all ${theme === "light" ? activeTheme.themeToggleButtonActive : activeTheme.themeToggleButtonInactive}` }, "Classic"),
+                  React.createElement("button", { onClick: () => handleThemeChange("cyberpunk"), className: `px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all ${theme === "cyberpunk" ? activeTheme.themeToggleButtonActive : activeTheme.themeToggleButtonInactive}` }, "Neon")
+                ),
+
+                // Search Bar
+                React.createElement("div", { className: "flex flex-col md:flex-row gap-2.5 items-center w-full md:w-auto relative", ref: searchContainerRef },
+                  React.createElement("div", { className: "relative w-full md:w-72" },
+                    React.createElement("div", { className: "absolute inset-y-0 left-3.5 flex items-center pointer-events-none text-slate-400" }, React.createElement(Search, { className: "w-4 h-4" })),
+                    React.createElement("input", {
+                      type: "text",
+                      placeholder: "Search location...",
+                      value: query,
+                      onChange: (e) => setQuery(e.target.value),
+                      onFocus: () => setShowSuggestions(true),
+                      className: `w-full pl-10 pr-4 py-2.5 rounded-full focus:outline-none focus:ring-1 text-sm transition-all duration-300 ${activeTheme.inputClass}`
+                    }),
+                    showSuggestions && suggestions.length > 0 && React.createElement("div", { className: `absolute left-0 right-0 top-full mt-2 rounded-2xl overflow-hidden shadow-2xl z-50 border divide-y divide-white/5 animate-[fadeIn_0.15s_ease-out] ${theme === "light" ? "bg-white border-slate-200 divide-slate-100" : "bg-[#0d0d1e] border-white/10 divide-white/5"}` },
+                      suggestions.map((loc, idx) => React.createElement("button", {
+                        key: idx,
+                        onClick: () => { setSelectedLoc(loc); setQuery(""); setShowSuggestions(false); },
+                        className: `w-full px-4 py-3 text-left transition-colors flex items-center gap-2.5 text-sm ${theme === "light" ? "hover:bg-slate-50 text-slate-700" : "hover:bg-white/5 text-slate-200"}`
+                      },
+                        React.createElement(MapPin, { className: "w-4 h-4 text-[#4fc3f7] shrink-0" }),
+                        React.createElement("div", { className: "truncate" },
+                          React.createElement("span", { className: "font-medium" }, loc.name),
+                          loc.state && React.createElement("span", { className: "text-slate-400 text-xs" }, `, ${loc.state}`),
+                          React.createElement("span", { className: "text-slate-400 text-xs font-mono" }, ` (${loc.country})`)
+                        )
+                      ))
+                    )
+                  ),
+                  React.createElement("div", { className: "flex gap-2 w-full md:w-auto shrink-0 justify-end" },
+                    React.createElement("button", { onClick: handleUseMyLocation, className: `flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold tracking-wide border transition-all duration-300 ${activeTheme.accentBg} ${activeTheme.accentColor} ${activeTheme.accentBorder}` },
+                      React.createElement(MapPin, { className: "w-3.5 h-3.5" }), React.createElement("span", null, "My Location")
+                    ),
+                    React.createElement("button", { onClick: () => setUnit((prev) => (prev === "C" ? "F" : "C")), className: `px-3.5 py-2.5 border rounded-full text-xs font-mono font-bold tracking-wider transition-all ${theme === "light" ? "bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-700" : "bg-white/5 hover:bg-white/10 border-white/10 text-white"}` }, `°${unit}`)
+                  )
+                )
+              ),
+
+              // Favorites Ribbon
+              favorites.length > 0 && React.createElement("div", { className: "flex items-center gap-2 overflow-x-auto py-1 scrollbar-none w-full border-t border-b border-black/5 dark:border-white/5 py-2" },
+                React.createElement("span", { className: `text-xs uppercase tracking-widest font-mono font-semibold whitespace-nowrap ${activeTheme.subtitleColor}` }, "Favorites:"),
+                React.createElement("div", { className: "flex gap-2" },
+                  favorites.map((fav, idx) => React.createElement("button", {
+                    key: idx,
+                    onClick: () => setSelectedLoc(fav),
+                    className: `px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 flex items-center gap-1 whitespace-nowrap ${selectedLoc.lat === fav.lat && selectedLoc.lon === fav.lon ? activeTheme.pillActive : activeTheme.pillInactive}`
+                  },
+                    React.createElement(MapPin, { className: "w-3 h-3 text-[#4fc3f7]/80" }), React.createElement("span", null, fav.name), React.createElement("span", { className: "text-[10px] opacity-60 uppercase" }, fav.country)
+                  ))
+                )
+              ),
+
+              // Explore suggestions
+              React.createElement("div", { className: "flex flex-wrap items-center gap-2" },
+                React.createElement("span", { className: `text-xs uppercase tracking-widest font-mono font-semibold ${activeTheme.subtitleColor}` }, "Explore:"),
+                QUICK_CITIES.map((city, idx) => React.createElement("button", {
+                  key: idx,
+                  onClick: () => setSelectedLoc({ name: city.name, lat: city.lat, lon: city.lon, country: city.country }),
+                  className: `px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-300 ${activeTheme.pillInactive}`
+                }, city.name))
+              ),
+
+              // Main Details
+              loading ? React.createElement("div", { className: "flex flex-col items-center justify-center py-24 gap-4" },
+                React.createElement(RefreshCw, { className: "w-12 h-12 text-[#4fc3f7] animate-spin" }),
+                React.createElement("p", { className: `text-sm font-mono tracking-wider ${activeTheme.subtitleColor}` }, "Loading meteorological data...")
+              ) : error ? React.createElement("div", { className: "flex flex-col items-center justify-center py-16 px-6 bg-rose-500/5 border border-rose-500/10 rounded-3xl text-center gap-4" },
+                React.createElement(AlertCircle, { className: "w-12 h-12 text-rose-400" }),
+                React.createElement("div", null,
+                  React.createElement("h3", { className: "font-semibold text-lg text-rose-500 dark:text-rose-200" }, "Failed to Retrieve Weather"),
+                  React.createElement("p", { className: "text-sm text-rose-500/70 dark:text-rose-300/70 mt-1 max-w-md" }, error)
+                ),
+                React.createElement("button", { onClick: () => setSelectedLoc({ ...selectedLoc }), className: "px-4 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 border border-rose-500/20 rounded-full text-xs font-semibold transition-all" }, "Retry Connection")
+              ) : currentWeather && currentVisuals ? React.createElement("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start" },
+                
+                // LEFT COL - Interactive Premium 3D Liquid Hero Card
+                React.createElement(GlassCard, {
+                  key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-hero`,
+                  theme: theme,
+                  className: `lg:col-span-5 bg-gradient-to-br ${currentVisuals.bgGlow} ${theme === "light" ? "text-slate-800 border-white/70 shadow-md" : "text-white border-white/10 shadow-2xl"} p-6 md:p-8 min-h-[460px]`,
+                  delay: '0s'
+                },
+                  React.createElement("div", { className: "absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-500 pointer-events-none" }),
+                  React.createElement("div", { className: "flex justify-between items-start z-10" },
+                    React.createElement("div", { className: "flex flex-col gap-1.5" },
+                      React.createElement("div", { className: "flex items-center gap-2 flex-wrap" },
+                        React.createElement("span", { className: `px-3 py-1 rounded-full border text-[11px] font-bold tracking-widest uppercase ${currentVisuals.tagColor}` }, currentVisuals.label),
+                        React.createElement("span", { className: `px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase flex items-center gap-1 animate-pulse ${currentWeather.isSimulated ? "bg-amber-500/10 text-amber-500 border-amber-500/20 dark:text-amber-300" : activeTheme.badgeClass}` },
+                          React.createElement("span", { className: `w-1.5 h-1.5 rounded-full ${currentWeather.isSimulated ? "bg-amber-400" : "bg-emerald-400"}` }), 
+                          currentWeather.isSimulated ? "Simulated Demo" : "Live Updates"
+                        )
+                      ),
+                      React.createElement("div", { className: "flex items-center gap-1.5 text-xs font-mono mt-1 opacity-70" },
+                        React.createElement(Clock, { className: "w-3.5 h-3.5" }), React.createElement("span", null, localTime || "Syncing local clocks...")
+                      )
+                    ),
+                    React.createElement("button", { onClick: (e) => { e.stopPropagation(); toggleFavorite(); }, className: `p-2.5 rounded-2xl border transition-all z-20 ${isFavorite ? "bg-rose-500/20 text-rose-400 border-rose-500/30 shadow-lg shadow-rose-500/10" : "bg-white/5 hover:bg-white/10 text-slate-400 hover:text-slate-200 border-white/10"}` },
+                      React.createElement(Heart, { className: "w-4 h-4", fill: isFavorite ? "currentColor" : "none" })
+                    )
+                  ),
+                  React.createElement("div", { className: "my-8 flex items-center justify-between gap-4 z-10" },
+                    React.createElement("div", null,
+                      React.createElement("div", { className: `font-display font-light text-7xl md:text-8xl tracking-normal flex items-start ${theme === "light" ? "text-slate-800" : "text-white"}` },
+                        formatTemp(currentWeather.main.temp, unit).replace("°", ""),
+                        React.createElement("span", { className: "text-3xl md:text-4xl text-sky-500 ml-4 font-medium mt-2" }, `°${unit}`)
+                      ),
+                      React.createElement("div", { className: "font-display text-lg font-medium capitalize mt-1 opacity-90" }, currentWeather.weather[0].description)
+                    ),
+                    React.createElement("div", { className: "p-4 bg-white/10 border border-white/20 rounded-3xl backdrop-blur-md shadow-inner" }, currentVisuals.icon)
+                  ),
+                  React.createElement("div", { className: "border-t border-black/5 dark:border-white/10 pt-5 mt-auto z-10 w-full" },
+                    React.createElement("div", { className: "flex items-center gap-2" },
+                      React.createElement(MapPin, { className: "w-5 h-5 opacity-80" }),
+                      React.createElement("h2", { className: "font-display font-semibold text-2xl tracking-tight" }, currentWeather.name),
+                      React.createElement("span", { className: "text-xs bg-black/10 dark:bg-white/10 px-2 py-0.5 rounded-md font-bold font-mono" }, currentWeather.sys.country)
+                    ),
+                    React.createElement("div", { className: "flex items-center justify-between mt-3 text-xs font-mono opacity-65" },
+                      React.createElement("div", { className: "flex items-center gap-1" }, React.createElement(TrendingDown, { className: "w-3.5 h-3.5" }), React.createElement("span", null, `Min: ${formatTemp(currentWeather.main.temp_min, unit)}`)),
+                      React.createElement("div", { className: "w-px h-3 bg-black/10 dark:bg-white/10" }),
+                      React.createElement("div", { className: "flex items-center gap-1" }, React.createElement(TrendingUp, { className: "w-3.5 h-3.5" }), React.createElement("span", null, `Max: ${formatTemp(currentWeather.main.temp_max, unit)}`)),
+                      React.createElement("div", { className: "w-px h-3 bg-black/10 dark:bg-white/10" }),
+                      React.createElement("span", null, `Clouds: ${currentWeather.clouds.all}%`)
+                    )
+                  )
+                ),
+
+                // RIGHT COL - Interactive Bento Metrics Grid
+                React.createElement("div", { className: "lg:col-span-7 flex flex-col gap-6 md:gap-8" },
+                  React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 gap-4" },
+                    // Card 1: Feels Like
+                    React.createElement(GlassCard, {
+                      key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-feels`,
+                      theme: theme,
+                      className: `p-4 gap-3 ${activeTheme.cardClass}`,
+                      delay: '0.05s'
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between w-full" },
+                        React.createElement("span", { className: `text-[11px] font-bold font-mono uppercase tracking-widest ${activeTheme.subtitleColor}` }, "Feels Like"),
+                        React.createElement(Thermometer, { className: "w-4 h-4 text-orange-400" })
+                      ),
+                      React.createElement("div", { className: "mt-3" },
+                        React.createElement("div", { className: `text-2xl font-bold font-display ${theme === "light" ? "text-slate-800" : "text-white"}` }, formatTemp(currentWeather.main.feels_like, unit)),
+                        React.createElement("div", { className: "text-[11px] opacity-60 mt-1" }, currentWeather.main.feels_like > currentWeather.main.temp ? "Warmer than actual" : "Cooler than actual")
+                      )
+                    ),
+                    // Card 2: Humidity
+                    React.createElement(GlassCard, {
+                      key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-humidity`,
+                      theme: theme,
+                      className: `p-4 gap-3 ${activeTheme.cardClass}`,
+                      delay: '0.1s'
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between w-full" },
+                        React.createElement("span", { className: `text-[11px] font-bold font-mono uppercase tracking-widest ${activeTheme.subtitleColor}` }, "Humidity"),
+                        React.createElement(Droplets, { className: "w-4 h-4 text-sky-400" })
+                      ),
+                      React.createElement("div", { className: "mt-3 w-full" },
+                        React.createElement("div", { className: `text-2xl font-bold font-display ${theme === "light" ? "text-slate-800" : "text-white"}` }, `${currentWeather.main.humidity}%`),
+                        React.createElement("div", { className: "w-full bg-slate-200 dark:bg-white/10 rounded-full h-1.5 mt-2 overflow-hidden" },
+                          React.createElement("div", { className: "bg-sky-400 h-1.5 rounded-full", style: { width: `${currentWeather.main.humidity}%` } })
+                        )
+                      )
+                    ),
+                    // Card 3: Wind Flow
+                    React.createElement(GlassCard, {
+                      key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-wind`,
+                      theme: theme,
+                      className: `p-4 gap-3 ${activeTheme.cardClass}`,
+                      delay: '0.15s'
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between w-full" },
+                        React.createElement("span", { className: `text-[11px] font-bold font-mono uppercase tracking-widest ${activeTheme.subtitleColor}` }, "Wind Flow"),
+                        React.createElement(Wind, { className: "w-4 h-4 text-emerald-400" })
+                      ),
+                      React.createElement("div", { className: "mt-3" },
+                        React.createElement("div", { className: `text-2xl font-bold font-display ${theme === "light" ? "text-slate-800" : "text-white"}` }, formatWind(currentWeather.wind.speed, unit)),
+                        React.createElement("div", { className: "flex items-center gap-1 text-[11px] opacity-60 mt-1" },
+                          React.createElement(Compass, { className: "w-3.5 h-3.5 text-emerald-400 transition-transform", style: { transform: `rotate(${currentWeather.wind.deg}deg)` } }),
+                          React.createElement("span", null, `${currentWeather.wind.deg}° ${getWindDirection(currentWeather.wind.deg)}`)
+                        )
+                      )
+                    ),
+                    // Card 4: Barometer
+                    React.createElement(GlassCard, {
+                      key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-barometer`,
+                      theme: theme,
+                      className: `p-4 gap-3 ${activeTheme.cardClass}`,
+                      delay: '0.2s'
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between w-full" },
+                        React.createElement("span", { className: `text-[11px] font-bold font-mono uppercase tracking-widest ${activeTheme.subtitleColor}` }, "Barometer"),
+                        React.createElement(Gauge, { className: "w-4 h-4 text-purple-400" })
+                      ),
+                      React.createElement("div", { className: "mt-3" },
+                        React.createElement("div", { className: `text-2xl font-bold font-display ${theme === "light" ? "text-slate-800" : "text-white"}` }, `${currentWeather.main.pressure} hPa`),
+                        React.createElement("div", { className: "text-[11px] opacity-60 mt-1" }, currentWeather.main.pressure > 1013 ? "High Pressure" : "Low Pressure")
+                      )
+                    ),
+                    // Card 5: Visibility
+                    React.createElement(GlassCard, {
+                      key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-visibility`,
+                      theme: theme,
+                      className: `p-4 gap-3 ${activeTheme.cardClass}`,
+                      delay: '0.25s'
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between w-full" },
+                        React.createElement("span", { className: `text-[11px] font-bold font-mono uppercase tracking-widest ${activeTheme.subtitleColor}` }, "Visibility"),
+                        React.createElement(Eye, { className: "w-4 h-4 text-pink-400" })
+                      ),
+                      React.createElement("div", { className: "mt-3" },
+                        React.createElement("div", { className: `text-2xl font-bold font-display ${theme === "light" ? "text-slate-800" : "text-white"}` }, formatVisibility(currentWeather.visibility, unit)),
+                        React.createElement("div", { className: `text-[11px] font-semibold mt-1 ${getVisibilityRating(currentWeather.visibility).color}` }, getVisibilityRating(currentWeather.visibility).text)
+                      )
+                    ),
+                    // Card 6: Sun Cycle
+                    React.createElement(GlassCard, {
+                      key: `${currentWeather.coord.lat}-${currentWeather.coord.lon}-sun`,
+                      theme: theme,
+                      className: `p-4 gap-3 col-span-2 sm:col-span-1 ${activeTheme.cardClass}`,
+                      delay: '0.3s'
+                    },
+                      React.createElement("div", { className: "flex items-center justify-between w-full" },
+                        React.createElement("span", { className: `text-[11px] font-bold font-mono uppercase tracking-widest ${activeTheme.subtitleColor}` }, "Sun Cycle"),
+                        React.createElement(Sunrise, { className: "w-4 h-4 text-yellow-500" })
+                      ),
+                      React.createElement("div", { className: "mt-3 flex flex-col gap-1.5" },
+                        React.createElement("div", { className: "flex items-center gap-1.5 text-xs" },
+                          React.createElement(Sunrise, { className: "w-3.5 h-3.5 text-amber-500 shrink-0" }),
+                          React.createElement("span", { className: "font-mono" }, formatTimeWithOffset(currentWeather.sys.sunrise, currentWeather.timezone, "short-time"))
+                        ),
+                        React.createElement("div", { className: "flex items-center gap-1.5 text-xs" },
+                          React.createElement(Sunset, { className: "w-3.5 h-3.5 text-rose-500 shrink-0" }),
+                          React.createElement("span", { className: "font-mono" }, formatTimeWithOffset(currentWeather.sys.sunset, currentWeather.timezone, "short-time"))
+                        )
+                      )
+                    )
+                  ),
+
+                  // Hourly timeline breakdown with frosted plate wrapping
+                  selectedDayForecast && React.createElement("div", { className: `rounded-3xl p-5 md:p-6 flex flex-col gap-4 border transition-all duration-500 relative overflow-hidden ${theme === "light" ? "bg-white/35 border-slate-200/60 shadow-sm" : "bg-black/20 border-white/5"}` },
+                    React.createElement("div", { className: "absolute inset-x-0 top-0 h-[48%] pointer-events-none mix-blend-overlay", style: { background: theme === "light" ? 'linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, transparent 100%)' : 'linear-gradient(to bottom, rgba(255,255,255,0.08) 0%, transparent 100%)' } }),
+                    React.createElement("div", { className: "flex justify-between items-center border-b border-black/5 dark:border-white/5 pb-3 relative z-10" },
+                      React.createElement("div", { className: "flex items-center gap-2" },
+                        React.createElement(Calendar, { className: "w-5 h-5 text-[#4fc3f7]" }),
+                        React.createElement("h3", { className: `font-display font-semibold text-sm md:text-base ${theme === "light" ? "text-slate-800" : "text-white"}` }, `Hourly Cycles: ${formatTimeWithOffset(selectedDayForecast.dt, currentWeather.timezone, "weekday")}`)
+                      ),
+                      React.createElement("span", { className: `text-xs font-mono ${activeTheme.subtitleColor}` }, "3-Hour Intervals")
+                    ),
+                    React.createElement("div", { className: "flex gap-3 overflow-x-auto pb-2 relative z-10 scrollbar-thin" },
+                      selectedDayForecast.items.map((hour, idx) => {
+                        const hourVisual = getWeatherVisuals(hour.weather[0].id);
+                        return React.createElement(GlassCard, {
+                          key: idx,
+                          theme: theme,
+                          hoverEffect: false, // simpler physics for compact list cards
+                          className: `p-3 min-w-[82px] text-center gap-1.5 shrink-0 border-white/5 ${activeTheme.cardClass}`
+                        },
+                          React.createElement("span", { className: "text-xs opacity-60 font-mono" }, formatTimeWithOffset(hour.dt, currentWeather.timezone, "short-time")),
+                          React.createElement("div", { className: "my-1 scale-90" }, hourVisual.icon),
+                          React.createElement("span", { className: `text-sm font-semibold ${theme === "light" ? "text-slate-800" : "text-white"}` }, formatTemp(hour.main.temp, unit)),
+                          React.createElement("div", { className: "flex items-center gap-0.5 text-[10px] opacity-60 font-mono" },
+                            React.createElement(Droplets, { className: "w-2.5 h-2.5 text-sky-400" }), React.createElement("span", null, `${hour.main.humidity}%`)
+                          )
+                        );
+                      })
+                    )
+                  )
+                ),
+
+                // FULL WIDTH ROW - Upcoming 24-Hour Atmospheric Forecast (Hourly Predictions)
+                forecast && forecast.list && React.createElement("div", { className: "lg:col-span-12 mt-4 flex flex-col gap-4" },
+                  React.createElement("div", { className: "flex justify-between items-center animate-fade-slide-in" },
+                    React.createElement("h3", { className: `font-display font-semibold text-lg flex items-center gap-2 ${theme === "light" ? "text-slate-800" : "text-white"}` },
+                      React.createElement(Clock, { className: "w-5 h-5 text-[#4fc3f7] animate-pulse" }), React.createElement("span", null, "Upcoming 24-Hour Atmospheric Forecast")
+                    ),
+                    React.createElement("div", { className: "flex items-center gap-2" },
+                      React.createElement("span", { className: "px-2 py-0.5 rounded-md text-[10px] font-bold font-mono uppercase bg-sky-500/10 text-sky-500 border border-sky-500/20" }, "1-Hour Precision Steps"),
+                      React.createElement("span", { className: `text-xs font-mono hidden sm:inline ${activeTheme.subtitleColor}` }, "Precision Hourly Trend Predictions")
+                    )
+                  ),
+                  React.createElement("div", { className: "flex gap-3.5 overflow-x-auto pb-3 pt-1 scrollbar-thin scroll-smooth" },
+                    getHourlyPredictions(forecast.list, currentWeather.timezone).map((hour, idx) => {
+                      const hourVisual = getWeatherVisuals(hour.weather[0].id);
+                      return React.createElement(GlassCard, {
+                        key: `upcoming-hour-${idx}`,
+                        theme: theme,
+                        className: `p-4 min-w-[115px] flex-1 text-center gap-3 border-white/10 ${activeTheme.cardClass} flex flex-col items-center justify-between`
+                      },
+                        React.createElement("span", { className: "text-xs font-mono font-bold opacity-60" }, 
+                          idx === 0 ? "Now" : formatTimeWithOffset(hour.dt, currentWeather.timezone, "short-time")
+                        ),
+                        React.createElement("div", { className: "my-2 scale-110 hover:scale-125 transition-transform duration-300 animate-pulse" }, hourVisual.icon),
+                        React.createElement("div", { className: "flex flex-col gap-1 items-center" },
+                          React.createElement("span", { className: `text-base font-bold ${theme === "light" ? "text-slate-800" : "text-white"}` }, formatTemp(hour.main.temp, unit)),
+                          React.createElement("span", { className: "text-[10px] font-mono opacity-50 capitalize" }, hour.weather[0].description)
+                        ),
+                        React.createElement("div", { className: "w-full border-t border-black/5 dark:border-white/5 pt-2 flex flex-col gap-1 text-[10px] font-mono opacity-60 items-center" },
+                          React.createElement("div", { className: "flex items-center gap-1" },
+                            React.createElement(Droplets, { className: "w-3 h-3 text-sky-400" }),
+                            React.createElement("span", null, `${hour.main.humidity}%`)
+                          ),
+                          React.createElement("div", { className: "flex items-center gap-1" },
+                            React.createElement(Wind, { className: "w-3 h-3 text-emerald-400" }),
+                            React.createElement("span", null, formatWind(hour.wind.speed, unit).split(" ")[0])
+                          )
+                        )
+                      );
+                    })
+                  )
+                ),
+
+                // BOTTOM ROW - Interactive 5-Day forecast Horizon cards
+                groupedDays.length > 0 && React.createElement("div", { className: "lg:col-span-12 mt-4 flex flex-col gap-4" },
+                  React.createElement("div", { className: "flex justify-between items-center" },
+                    React.createElement("h3", { className: `font-display font-semibold text-lg flex items-center gap-2 ${theme === "light" ? "text-slate-800" : "text-white"}` },
+                      React.createElement(Sparkles, { className: "w-5 h-5 text-[#4fc3f7]" }), React.createElement("span", null, "5-Day Weather Horizon Forecast")
+                    ),
+                    React.createElement("span", { className: `text-xs font-mono ${activeTheme.subtitleColor}` }, "Select a card to view detailed hourly timelines")
+                  ),
+                  React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3.5" },
+                    groupedDays.slice(0, 6).map((day, idx) => {
+                      const dayVisual = getWeatherVisuals(day.weather.id);
+                      const isSelected = selectedDayIndex === idx;
+                      return React.createElement(GlassCard, {
+                        key: idx,
+                        theme: theme,
+                        onClick: () => setSelectedDayIndex(idx),
+                        className: `text-left p-4 md:p-5 gap-4 ${isSelected ? activeTheme.forecastSelected : activeTheme.cardClass}`
+                      },
+                        isSelected && React.createElement("div", { className: "absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-[#4fc3f7] animate-ping z-10" }),
+                        React.createElement("div", null,
+                          React.createElement("div", { className: "text-[11px] font-semibold uppercase tracking-widest font-mono opacity-60" }, idx === 0 ? "Today" : formatTimeWithOffset(day.dt, currentWeather.timezone, "weekday-short")),
+                          React.createElement("div", { className: "text-xs font-mono mt-0.5 opacity-50" }, formatTimeWithOffset(day.dt, currentWeather.timezone, "date"))
+                        ),
+                        React.createElement("div", { className: "flex items-center justify-between gap-2 my-2" },
+                          React.createElement("div", { className: "scale-90" }, dayVisual.icon),
+                          React.createElement("div", { className: "text-right" },
+                            React.createElement("div", { className: `text-lg font-bold leading-none ${theme === "light" ? "text-slate-800" : "text-white"}` }, formatTemp(day.maxTemp, unit)),
+                            React.createElement("div", { className: "text-xs font-mono mt-1 opacity-50" }, formatTemp(day.minTemp, unit))
+                          )
+                        ),
+                        React.createElement("div", { className: "border-t border-black/5 dark:border-white/5 pt-2 flex items-center justify-between text-[10px] font-mono opacity-65 w-full" },
+                          React.createElement("span", { className: "flex items-center gap-0.5" }, React.createElement(Droplets, { className: "w-3 h-3 text-sky-400" }), `${day.humidity}%`),
+                          React.createElement("span", { className: "flex items-center gap-0.5" }, React.createElement(Wind, { className: "w-3 h-3 text-emerald-400" }), formatWind(day.wind.speed, unit).split(" ")[0])
+                        )
+                      );
+                    })
+                  )
+                )
+              ) : React.createElement("div", { className: "flex flex-col items-center justify-center py-20 gap-4 text-center animate-fade-slide-in" },
+                React.createElement(AlertCircle, { className: "w-12 h-12 text-slate-400 animate-bounce" }),
+                React.createElement("div", null,
+                  React.createElement("h3", { className: "font-semibold text-lg text-slate-300" }, "No Location Loaded"),
+                  React.createElement("p", { className: "text-sm text-slate-400 mt-1" }, "Search for a location or click one above to get started.")
+                )
+              )
+            )
+          ),
+
+          // Footer
+          React.createElement("footer", { className: "mt-8 text-center text-xs font-mono flex items-center gap-1.5 opacity-40 hover:opacity-75 transition-opacity" },
+            React.createElement("span", null, "Powered by OpenWeatherMap API"),
+            React.createElement("span", null, "•"),
+            React.createElement("span", null, "Premium Multi-Theme Horizon")
+          )
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(React.createElement(App));
+    </script>
+    </script>
+    <!-- Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        // If we are in development or preview mode, unregister any existing service worker to prevent cache-locking!
+        if (window.location.hostname.includes('localhost') || window.location.hostname.includes('run.app')) {
+          navigator.serviceWorker.getRegistrations().then(registrations => {
+            for (let registration of registrations) {
+              registration.unregister();
+            }
+          });
+          // Also clear caches
+          if (window.caches) {
+            caches.keys().then(names => {
+              for (let name of names) {
+                caches.delete(name);
+              }
+            });
+          }
+          console.log('Service Worker unregistered and cache cleared for development preview.');
+        } else {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+              .then((reg) => console.log('Service Worker registered successfully:', reg.scope))
+              .catch((err) => console.error('Service Worker registration failed:', err));
+          });
+        }
+      }
+    </script>
+  </body>
+</html>
